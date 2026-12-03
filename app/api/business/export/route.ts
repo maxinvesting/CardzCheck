@@ -17,7 +17,7 @@ export async function GET(request: NextRequest) {
     return new NextResponse(csv, {
       headers: {
         "Content-Type": "text/csv; charset=utf-8",
-        "Content-Disposition": `attachment; filename="cardzcheck-inventory-${date}.csv"`,
+        "Content-Disposition": `attachment; filename="hilliard-collectibles-inventory-${date}.csv"`,
       },
     });
   } catch (err: any) {

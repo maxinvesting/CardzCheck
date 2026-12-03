@@ -4,7 +4,7 @@ import { useState, useEffect, useRef } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
-import { BRAND_NAME } from "@/lib/brand";
+import { BRAND_NAME, BRAND_LOGO } from "@/lib/brand";
 import type { User } from "@/types";
 import { LIMITS } from "@/types";
 import { isTestMode, getTestUser } from "@/lib/test-mode";
@@ -100,9 +100,13 @@ export default function Header() {
       <div className="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-4">
         {/* Logo */}
         <Link href={user ? "/dashboard" : "/"} className="flex-shrink-0">
-          <span className="text-xl md:text-2xl font-bold text-white tracking-tight">
-            {BRAND_NAME}
-          </span>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={BRAND_LOGO.horizontalWhite}
+            alt={BRAND_NAME}
+            className="h-7 w-auto md:h-8"
+            draggable={false}
+          />
         </Link>
 
         {/* Search - Always visible for authenticated users */}

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { BRAND_NAME, BRAND_MONOGRAM } from "@/lib/brand";
+import { BRAND_NAME, BRAND_LOGO } from "@/lib/brand";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import type { User } from "@/types";
@@ -235,7 +235,7 @@ function BUSINESS_NAV_ITEMS(): NavItem[] {
         { name: "Sales & Trades", href: "/business/sales", icon: <SalesIcon /> },
       ],
     },
-    { name: "Financials", href: "/business/financials", icon: <BadgeIcon /> },
+    { name: "Accounting", href: "/business/accounting", icon: <BadgeIcon /> },
   ];
 }
 
@@ -456,20 +456,16 @@ export default function Sidebar() {
           }`}
           onClick={() => setIsOpen(false)}
         >
-          <div className="flex items-center gap-2.5 min-w-0">
-            <span
-              aria-hidden
-              className="flex h-7 w-7 shrink-0 items-center justify-center rounded bg-[var(--biz-text-strong)] text-[11px] font-bold tracking-tight text-[var(--biz-near-black)]"
-            >
-              {BRAND_MONOGRAM}
-            </span>
-            <span
-              className={`truncate text-base font-semibold tracking-tight ${
-                isBusinessWorkspace ? "text-[var(--biz-text-strong)]" : "text-[color:var(--biz-text-strong)]"
-              }`}
-            >
-              {BRAND_NAME}
-            </span>
+          <div className="flex min-w-0 items-center">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={BRAND_LOGO.horizontalWhite}
+              alt={BRAND_NAME}
+              width={190}
+              height={Math.round(190 / BRAND_LOGO.horizontalAspect)}
+              className="h-auto w-[190px] max-w-full select-none"
+              draggable={false}
+            />
           </div>
         </Link>
 

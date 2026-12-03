@@ -159,7 +159,7 @@ export async function GET() {
         snippet: a.body,
         url: null,
         source: "cardzcheck",
-        sourceLabel: "CardzCheck",
+        sourceLabel: "Hilliard Collectibles",
         category: (a.category as NewsItem["category"]) ?? "platform",
         publishedAt: a.published_at,
         isAnnouncement: true,

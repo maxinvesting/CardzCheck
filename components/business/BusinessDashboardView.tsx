@@ -162,9 +162,9 @@ export default function BusinessDashboardView({
       ),
     },
     {
-      label: "Financials",
-      detail: "Financials & trends",
-      href: "/business/financials",
+      label: "Accounting",
+      detail: "Statements & CFO review",
+      href: "/business/accounting",
       icon: (
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.7} d="M3 3v18h18M7 14l3-3 3 3 5-6" />
       ),
@@ -191,7 +191,7 @@ export default function BusinessDashboardView({
             </Eyebrow>
           </div>
           <h1 className="desk-display mt-2 truncate text-[30px] font-medium leading-[1.05] text-[var(--biz-text-strong)] sm:text-[38px]">
-            {businessName ?? "MH_Cardz Business Hub"}
+            {businessName ?? "Hilliard Collectibles"}
           </h1>
           <p className="mt-1.5 text-[13px] text-[var(--biz-muted)]">Business dashboard</p>
         </div>
@@ -224,10 +224,10 @@ export default function BusinessDashboardView({
         <div className="flex items-center gap-2.5">
           <Eyebrow>Business position</Eyebrow>
           <Link
-            href="/business/financials"
+            href="/business/accounting"
             className="text-[11px] font-medium text-[var(--biz-muted-strong)] transition-colors hover:text-[var(--biz-text)] hover:underline"
           >
-            Open financials →
+            Open accounting →
           </Link>
         </div>
         <div className="desk-rule mt-3" />

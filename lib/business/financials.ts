@@ -1,6 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { requireBusinessAccess } from "@/lib/business/actions";
 import { getCashBalanceCents } from "@/lib/business/cash";
+import { getDebtSummary } from "@/lib/business/debt";
 import {
   TRADE_RECOGNITION_SELECT,
   normalizeTradeRow,
@@ -155,6 +156,12 @@ export type Snapshot = {
    */
   trade_pending_cents: number;
   trade_pending_count: number;
+  /** Money the business owes (derived from the debt ledger). */
+  debt_cents: number;
+  /** Book equity = cash + inventory at cost − debt. */
+  book_equity_cents: number;
+  /** Market equity = cash + inventory at market − debt. */
+  market_equity_cents: number;
 };
 
 export type Velocity = {
@@ -179,6 +186,8 @@ export type FinancialsSummary = {
     last_30d: PeriodTotals;
     prev_30d: PeriodTotals;
     mtd: PeriodTotals;
+    /** The full previous calendar month (UTC). */
+    last_month: PeriodTotals;
     ytd: PeriodTotals;
   };
   monthly: MonthBucket[];
@@ -602,6 +611,10 @@ function buildInventory(rows: InventoryRow[], now: Date): {
     total_business_value_cents: totalValue,
     trade_pending_cents: tradePending,
     trade_pending_count: tradePendingCount,
+    // Debt + equity are layered in by getFinancialsSummary.
+    debt_cents: 0,
+    book_equity_cents: totalCost,
+    market_equity_cents: totalValue,
   };
 
   const stale: StaleAlert = {
@@ -724,7 +737,11 @@ export async function getFinancialsSummary(
       (a, b) => a.getTime() - b.getTime()
     )[0];
 
-  const [salesRes, inventoryRes, tradesRes, cashBalanceCents, miscEntries] = await Promise.all([
+  const lastMonthStart = new Date(
+    Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 1, 1)
+  );
+
+  const [salesRes, inventoryRes, tradesRes, cashBalanceCents, miscEntries, debtCents] = await Promise.all([
     supabase
       .from("business_sales")
       .select(
@@ -749,6 +766,10 @@ export async function getFinancialsSummary(
       .gte("traded_at", salesFrom.toISOString()),
     getCashBalanceCents(supabase, context.businessAccountId),
     fetchMiscProfit(supabase, context.businessAccountId, salesFrom.toISOString()),
+    // Debt is optional — a missing/broken debt ledger must not sink the page.
+    getDebtSummary(supabase, context.businessAccountId, 1)
+      .then((d) => d.balance_cents)
+      .catch(() => 0),
   ]);
 
   type RawSale = SaleRow & {
@@ -802,6 +823,7 @@ export async function getFinancialsSummary(
   const prev30 = aggregatePeriod(saleRows, prev30Start, last30Start, tradeRows, miscEntries);
   const mtd = aggregatePeriod(saleRows, monthStart, now, tradeRows, miscEntries);
   const ytd = aggregatePeriod(saleRows, yearStart, now, tradeRows, miscEntries);
+  const lastMonth = aggregatePeriod(saleRows, lastMonthStart, monthStart, tradeRows, miscEntries);
 
   const monthly = buildMonthBuckets(saleRows, now, tradeRows, miscEntries);
   const daily = buildDayBuckets(saleRows, now, tradeRows, miscEntries);
@@ -812,6 +834,11 @@ export async function getFinancialsSummary(
   inv.snapshot.cash_on_hand_cents = cashBalanceCents;
   inv.snapshot.total_business_value_cents =
     inv.snapshot.inventory_value_cents + cashBalanceCents;
+  inv.snapshot.debt_cents = debtCents;
+  inv.snapshot.book_equity_cents =
+    cashBalanceCents + inv.snapshot.cost_basis_cents - debtCents;
+  inv.snapshot.market_equity_cents =
+    cashBalanceCents + inv.snapshot.inventory_value_cents - debtCents;
 
   const velocity = buildVelocity(
     saleRows,
@@ -826,7 +853,7 @@ export async function getFinancialsSummary(
   return {
     snapshot: inv.snapshot,
     velocity,
-    totals: { last_30d: last30, prev_30d: prev30, mtd, ytd },
+    totals: { last_30d: last30, prev_30d: prev30, mtd, last_month: lastMonth, ytd },
     monthly,
     daily,
     cashflow,
