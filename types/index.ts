@@ -201,6 +201,11 @@ export interface BusinessInventoryItem {
   grading_turnaround_days?: number | null;
   /** Estimated sale value (cents) at each grade, e.g. { "10": 120000, "9": 40000 }. */
   grading_value_estimates?: Record<string, number> | null;
+  /** business_grading_submissions row this card went out with. */
+  grading_submission_id?: string | null;
+  /** What was done with the card once graded. */
+  grading_disposition?: "psa_auction" | "psa_offer" | "vault" | "ship_home" | null;
+  grading_returned_date?: string | null;
   ebay_item_id?: string | null; // eBay listing item ID for synced items
   ebay_listing_url?: string | null; // Direct eBay listing URL
   item_kind?: "owned" | "inventory" | null; // Ownership type

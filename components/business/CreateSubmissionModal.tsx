@@ -70,6 +70,14 @@ function splitEvenly(totalCents: number, n: number, index: number): number {
   return base + (index === 0 ? totalCents - base * n : 0);
 }
 
+function defaultSubmissionName(company: string, service: string, sentDate: string): string {
+  const [y, m, d] = sentDate.split("-").map(Number);
+  const date = y && m && d
+    ? new Date(y, m - 1, d).toLocaleDateString("en-US", { month: "short", day: "numeric" })
+    : "";
+  return [[company, service.trim()].filter(Boolean).join(" "), date].filter(Boolean).join(" · ");
+}
+
 const isBlank = (row: CardRow) =>
   !row.player_name.trim() && !row.year.trim() && !row.set_name.trim() && !row.cost.trim();
 
@@ -77,6 +85,10 @@ export default function CreateSubmissionModal({ isOpen, onClose, onCreated }: Pr
   const [mounted, setMounted] = useState(false);
   const [company, setCompany] = useState("PSA");
   const [service, setService] = useState("");
+  const [name, setName] = useState("");
+  const [reference, setReference] = useState("");
+  // Set once the submission exists, so retrying failed cards reuses it.
+  const [submissionId, setSubmissionId] = useState<string | null>(null);
   const [fee, setFee] = useState("");
   const [turnaround, setTurnaround] = useState("");
   const [sentDate, setSentDate] = useState(today);
@@ -92,6 +104,9 @@ export default function CreateSubmissionModal({ isOpen, onClose, onCreated }: Pr
     if (!isOpen) return;
     setCompany("PSA");
     setService("");
+    setName("");
+    setReference("");
+    setSubmissionId(null);
     setFee("");
     setTurnaround("");
     setSentDate(today());
@@ -102,6 +117,7 @@ export default function CreateSubmissionModal({ isOpen, onClose, onCreated }: Pr
   }, [isOpen]);
 
   const tiers = gradeTiersFor(company);
+  const defaultName = defaultSubmissionName(company, service, sentDate);
   const filled = rows.filter((r) => !isBlank(r));
 
   const totals = useMemo(() => {
@@ -203,10 +219,27 @@ export default function CreateSubmissionModal({ isOpen, onClose, onCreated }: Pr
 
     setSubmitting(true);
     try {
+      let groupId = submissionId;
+      if (!groupId) {
+        const created = await fetch("/api/business/grading-submissions", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            name: name.trim() || defaultName,
+            reference: reference.trim() || null,
+          }),
+        });
+        const createdData = await created.json().catch(() => null);
+        if (!created.ok) throw new Error(createdData?.error || "Failed to create submission");
+        groupId = createdData.id as string;
+        setSubmissionId(groupId);
+      }
       const res = await fetch("/api/business/inventory/bulk-add", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ rows: payload }),
+        body: JSON.stringify({
+          rows: payload.map((row) => ({ ...row, grading_submission_id: groupId })),
+        }),
       });
       const data = await res.json().catch(() => null);
       if (!res.ok) throw new Error(data?.error || "Failed to create submission");
@@ -270,6 +303,30 @@ export default function CreateSubmissionModal({ isOpen, onClose, onCreated }: Pr
         </div>
 
         <div className="space-y-5 px-5 py-5">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <label className="block">
+              <span className={labelClass}>Submission Name</span>
+              <input
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder={defaultName}
+                maxLength={120}
+                disabled={submissionId != null}
+                className={inputClass}
+              />
+            </label>
+            <label className="block">
+              <span className={labelClass}>Submission # (Optional)</span>
+              <input
+                value={reference}
+                onChange={(e) => setReference(e.target.value)}
+                maxLength={120}
+                disabled={submissionId != null}
+                className={inputClass}
+              />
+            </label>
+          </div>
+
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7">
             <label className="block">
               <span className={labelClass}>Grading Co.</span>
