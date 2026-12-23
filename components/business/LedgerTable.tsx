@@ -8,6 +8,7 @@ import type {
   LedgerSortColumn,
   LedgerSortState,
 } from "@/lib/business/ledger-table";
+import { isAtAuction } from "@/lib/business/ledger-table";
 
 export type LedgerInlineField =
   | "cost_basis_total_cents"
@@ -651,13 +652,18 @@ export default function LedgerTable({
                       options={STATUS_OPTIONS as unknown as string[]}
                       onSave={(next) => handleEdit(row.id, "status", next)}
                       ariaLabel={`status for ${row.cardLabel}`}
+                      formatOption={
+                        isAtAuction(row.item)
+                          ? (v) => (v === "listed" ? "at auction" : v)
+                          : undefined
+                      }
                       footer={<GradingCountdownNote item={row.item} />}
                     />
                   ) : (
                     <Cell align="center">
                       <span
                         className={`inline-flex min-w-[68px] justify-center border px-2 py-0.5 text-[10px] font-medium ${
-                          row.status === "Listed"
+                          row.status === "Listed" || row.status === "At Auction"
                             ? "border-[color:var(--biz-border-strong)] bg-[color:var(--biz-surface-soft)] text-[color:var(--biz-text-strong)]"
                             : "border-[color:var(--biz-border)] bg-[color:var(--biz-near-black)] text-[color:var(--biz-muted)]"
                         }`}

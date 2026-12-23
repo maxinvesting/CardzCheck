@@ -5,6 +5,7 @@ import {
   mapInventoryItemToLedgerRow,
   mapInventoryToLedgerRows,
   sortLedgerRows,
+  isAtAuction,
 } from "@/lib/business/ledger-table";
 
 function makeItem(overrides: Partial<BusinessInventoryItem> = {}): BusinessInventoryItem {
@@ -179,5 +180,13 @@ describe("ledger table mapping", () => {
     const before = rows.map((r) => r.id);
     sortLedgerRows(rows, { column: "cmv", direction: "desc" });
     expect(rows.map((r) => r.id)).toEqual(before);
+  });
+});
+
+describe("isAtAuction", () => {
+  it("is true only while an auction card is unsold", () => {
+    expect(isAtAuction({ status: "listed", grading_disposition: "psa_auction" })).toBe(true);
+    expect(isAtAuction({ status: "sold", grading_disposition: "psa_auction" })).toBe(false);
+    expect(isAtAuction({ status: "listed", grading_disposition: null })).toBe(false);
   });
 });

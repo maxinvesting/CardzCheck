@@ -1,7 +1,7 @@
 import type { BusinessInventoryItem } from "@/types";
 
 export type LedgerValueSource = "cmv" | "fallback" | "cost";
-export type LedgerListingStatus = "Listed" | "Unlisted" | "At Grading";
+export type LedgerListingStatus = "Listed" | "Unlisted" | "At Grading" | "At Auction";
 
 export interface LedgerTableRow {
   id: string;
@@ -254,7 +254,15 @@ function getEstimatedUnitValue(item: BusinessInventoryItem): {
   return { cents: null, source: null };
 }
 
+/** Sent to a PSA auction from grading and not sold yet (stored as "listed"). */
+export function isAtAuction(
+  item: Pick<BusinessInventoryItem, "status" | "grading_disposition">
+): boolean {
+  return item.status === "listed" && item.grading_disposition === "psa_auction";
+}
+
 function getSimpleListingStatus(item: BusinessInventoryItem): LedgerListingStatus {
+  if (isAtAuction(item)) return "At Auction";
   if (item.status === "at_grading") return "At Grading";
   if (
     item.status === "listed" ||

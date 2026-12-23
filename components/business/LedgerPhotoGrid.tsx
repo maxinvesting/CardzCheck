@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState, type KeyboardEvent } from "react";
 import Image from "next/image";
-import type { LedgerTableRow } from "@/lib/business/ledger-table";
+import { isAtAuction, type LedgerTableRow } from "@/lib/business/ledger-table";
 import { getGradingCountdown } from "@/lib/business/grading-turnaround";
 import {
   getInventoryImageCandidates,
@@ -202,7 +202,7 @@ function LedgerPhotoCard({
               row.item.status
             )}`}
           >
-            {formatStatus(row.item.status)}
+            {isAtAuction(row.item) ? "At Auction" : formatStatus(row.item.status)}
             {gradingCountdownSuffix(row.item)}
           </span>
         </div>

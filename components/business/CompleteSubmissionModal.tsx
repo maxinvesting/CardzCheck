@@ -389,7 +389,7 @@ export default function CompleteSubmissionModal({
           </div>
 
           <p className="text-[11px] text-[#77808C]">
-            PSA auction marks the card listed. Vault and Ship to me keep it in inventory. PSA offer
+            PSA auction shows the card as at auction in Inventory until you mark it sold. Vault and Ship to me keep it in inventory. PSA offer
             records a sale at the value you enter and adds it to cash on hand.
           </p>
 

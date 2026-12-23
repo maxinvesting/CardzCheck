@@ -52,6 +52,7 @@ interface ProfileLikeItem {
   grading_sent_date?: string | null;
   grading_turnaround_days?: number | null;
   grading_value_estimates?: Record<string, number> | null;
+  grading_disposition?: string | null;
 }
 
 interface SaleSummary {
@@ -367,7 +368,14 @@ export default function CardProfileDrawer({
                   }
                 />
                 <Stat label="Channel" value={item.channel ?? "—"} />
-                <Stat label="Status" value={item.status ?? "—"} />
+                <Stat
+                  label="Status"
+                  value={
+                    item.status === "listed" && item.grading_disposition === "psa_auction"
+                      ? "at auction"
+                      : item.status ?? "—"
+                  }
+                />
                 {item.status === "at_grading" ? (
                   <GradingStats item={item} />
                 ) : null}
